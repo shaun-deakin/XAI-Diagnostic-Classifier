@@ -1,5 +1,6 @@
 """Print the tensor shapes, value range, and labels in one training batch."""
 
+import argparse
 from collections import Counter
 from pathlib import Path
 
@@ -10,8 +11,14 @@ from xai_derma.data import make_dataloaders
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--size", type=int, choices=(28, 64), default=28)
+    args = parser.parse_args()
+
     project_dir = Path(__file__).resolve().parents[1]
-    loaders = make_dataloaders(project_dir / "data", batch_size=32)
+    loaders = make_dataloaders(
+        project_dir / "data", batch_size=32, size=args.size
+    )
     images, labels = next(iter(loaders["train"]))
     label_counts = Counter(labels.tolist())
     class_names = INFO["dermamnist"]["label"]

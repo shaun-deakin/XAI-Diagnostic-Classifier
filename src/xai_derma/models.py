@@ -4,7 +4,11 @@ import torch.nn as nn
 
 
 class SkinLesionCNN(nn.Module):
-    """A small CNN baseline for 28 x 28 RGB images and seven classes."""
+    """A small CNN baseline for RGB images and seven classes.
+
+    Adaptive pooling allows the same architecture to accept both 28 x 28 and
+    64 x 64 inputs while keeping a fixed-size classifier head.
+    """
 
     def __init__(self, num_classes: int = 7) -> None:
         super().__init__()

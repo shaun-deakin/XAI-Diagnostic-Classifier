@@ -19,6 +19,13 @@ def main() -> None:
         action="store_true",
         help="train with inverse-frequency class weights from the training split",
     )
+    parser.add_argument(
+        "--size",
+        type=int,
+        choices=(28, 64),
+        default=28,
+        help="square image size in pixels",
+    )
     args = parser.parse_args()
 
     seed = 42
@@ -40,7 +47,12 @@ def main() -> None:
     print(f"Training loss: {loss_description}")
 
     project_dir = Path(__file__).resolve().parents[1]
-    loaders = make_dataloaders(project_dir / "data", batch_size, seed)
+    loaders = make_dataloaders(
+        project_dir / "data",
+        batch_size=batch_size,
+        seed=seed,
+        size=args.size,
+    )
     model = SkinLesionCNN(num_classes=num_classes).to(device)
     class_weights = None
     if args.weighted:
@@ -80,9 +92,9 @@ def main() -> None:
         )
 
     checkpoint_name = (
-        "dermamnist_cnn_28_weighted.pt"
+        f"dermamnist_cnn_{args.size}_weighted.pt"
         if args.weighted
-        else "dermamnist_cnn_28.pt"
+        else f"dermamnist_cnn_{args.size}.pt"
     )
     checkpoint_path = project_dir / "artifacts" / checkpoint_name
     checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
@@ -93,7 +105,7 @@ def main() -> None:
         },
         "model_name": "SkinLesionCNN",
         "num_classes": num_classes,
-        "image_size": 28,
+        "image_size": args.size,
         "seed": seed,
         "epochs": epochs,
         "batch_size": batch_size,

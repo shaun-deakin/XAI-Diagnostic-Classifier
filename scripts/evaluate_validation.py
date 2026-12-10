@@ -35,7 +35,11 @@ def main() -> None:
     model.load_state_dict(checkpoint["model_state_dict"])
     model = model.to(device)
 
-    loaders = make_dataloaders(project_dir / "data", batch_size=32)
+    loaders = make_dataloaders(
+        project_dir / "data",
+        batch_size=32,
+        size=checkpoint["image_size"],
+    )
     metrics = evaluate(
         model,
         loaders["val"],

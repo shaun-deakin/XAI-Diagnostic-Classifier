@@ -85,5 +85,54 @@ Rows are true labels and columns are predicted labels, ordered by class ID 0 thr
  [  0,   4,   6,   2,   0,   0,   0],
  [  0,   0,  69,   3,  37,   2,   0],
  [  7,   5, 199,  74, 103, 275,   8],
- [  0,   1,   2,   4,   2,   2,   3]]
+[  0,   1,   2,   4,   2,   2,   3]]
+```
+
+## Resolution comparison: unweighted CNN at 64 × 64
+
+- **Dataset:** same official DermaMNIST splits at 64 × 64 RGB; class counts are identical to the 28 × 28 version.
+- **Run:** 10 epochs, seed 42, batch size 32, Adam learning rate 0.001, MPS device.
+- **Loss:** unweighted cross-entropy.
+- **Checkpoint evaluated:** final epoch (10), `artifacts/dermamnist_cnn_64.pt`.
+- **Test split:** not used.
+- **Final validation loss:** 0.8669.
+- **Final validation accuracy:** 0.681.
+- **Final validation macro recall:** 0.191.
+- **Final validation macro F1:** 0.181.
+- **Peak validation macro recall during training:** 0.239 at epochs 7 and 8; final-epoch checkpoint retained for the fixed-epoch comparison.
+
+### Validation per-class results
+
+| ID | Class | Precision | Recall | Support |
+|---:|---|---:|---:|---:|
+| 0 | Actinic keratoses and intraepithelial carcinoma | 1.000 | 0.030 | 33 |
+| 1 | Basal cell carcinoma | 0.250 | 0.019 | 52 |
+| 2 | Benign keratosis-like lesions | 0.396 | 0.327 | 110 |
+| 3 | Dermatofibroma | 0.000 | 0.000 | 12 |
+| 4 | Melanoma | 0.000 | 0.000 | 111 |
+| 5 | Melanocytic nevi | 0.711 | 0.961 | 671 |
+| 6 | Vascular lesions | 0.000 | 0.000 | 14 |
+
+The 64 × 64 preview has more visible detail, but resolution alone did not improve this unweighted classifier. It still predicted nevi for most examples and missed every validation melanoma. Validation accuracy was 0.681, only slightly above the 0.669 majority-class baseline. Compare the final-epoch results under the same fixed 10-epoch protocol:
+
+| Experiment | Resolution | Loss | Validation accuracy | Macro recall | Macro F1 |
+|---|---:|---|---:|---:|---:|
+| CNN baseline | 28 × 28 | Unweighted | 0.688 | 0.213 | 0.201 |
+| CNN weighted | 28 × 28 | Inverse-frequency weighted | 0.418 | 0.311 | 0.252 |
+| CNN baseline | 64 × 64 | Unweighted | 0.681 | 0.191 | 0.181 |
+
+This comparison suggests class imbalance is a stronger issue than input resolution for this small baseline. The 64 × 64 result is not clinical evidence and does not establish that the higher-resolution input is ineffective with other architectures or training choices.
+
+### Confusion matrix
+
+Rows are true labels and columns are predicted labels, ordered by class ID 0 through 6.
+
+```text
+[[  1,   0,  11,   0,   0,  19,   0],
+ [  0,   1,  12,   0,   0,  39,   0],
+ [  0,   1,  36,   0,   0,  73,   0],
+ [  0,   0,   0,   0,   0,  12,   0],
+ [  0,   0,   5,   0,   0, 106,   0],
+ [  0,   0,  26,   0,   0, 645,   0],
+ [  0,   0,   1,   0,   0,  13,   0]]
 ```

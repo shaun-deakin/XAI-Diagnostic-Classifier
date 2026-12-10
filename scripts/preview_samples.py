@@ -1,5 +1,6 @@
 """Save one enlarged, nearest-neighbor sample from each DermaMNIST class."""
 
+import argparse
 from pathlib import Path
 
 import torch
@@ -9,13 +10,23 @@ from torchvision.utils import make_grid, save_image
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--size", type=int, choices=(28, 64), default=28)
+    args = parser.parse_args()
+
     project_dir = Path(__file__).resolve().parents[1]
     dataset = DermaMNIST(
-        split="train", root=str(project_dir / "data"), download=False
+        split="train",
+        root=str(project_dir / "data"),
+        download=False,
+        size=args.size,
     )
     labels = dataset.labels.reshape(-1)
     class_names = INFO["dermamnist"]["label"]
-    resize_for_display = Resize((112, 112), interpolation=InterpolationMode.NEAREST)
+    display_size = max(112, args.size * 2)
+    resize_for_display = Resize(
+        (display_size, display_size), interpolation=InterpolationMode.NEAREST
+    )
 
     examples = []
     print("Grid order (left to right, then next row):")
@@ -30,7 +41,11 @@ def main() -> None:
         print(f"  {class_id}: {class_name}")
 
     grid = make_grid(torch.stack(examples), nrow=4, padding=12)
-    output_path = project_dir / "outputs" / "dermamnist-samples.png"
+    output_path = (
+        project_dir
+        / "outputs"
+        / f"dermamnist-{args.size}-samples.png"
+    )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     save_image(grid, output_path)
     print(f"\nSaved sample grid to: {output_path}")
