@@ -134,5 +134,56 @@ Rows are true labels and columns are predicted labels, ordered by class ID 0 thr
  [  0,   0,   0,   0,   0,  12,   0],
  [  0,   0,   5,   0,   0, 106,   0],
  [  0,   0,  26,   0,   0, 645,   0],
- [  0,   0,   1,   0,   0,  13,   0]]
+[  0,   0,   1,   0,   0,  13,   0]]
+```
+
+## Class-weighted CNN at 64 × 64
+
+- **Dataset and architecture:** same official 64 × 64 DermaMNIST splits and `SkinLesionCNN` as the unweighted 64 × 64 run.
+- **Run:** 10 epochs, seed 42, batch size 32, Adam learning rate 0.001, MPS device.
+- **Training loss:** inverse-frequency weighted cross-entropy using weights computed from training labels only.
+- **Validation loss:** unweighted cross-entropy.
+- **Checkpoint evaluated:** final epoch (10), `artifacts/dermamnist_cnn_64_weighted.pt`.
+- **Test split:** not used.
+- **Final validation loss:** 1.4558.
+- **Final validation accuracy:** 0.345.
+- **Final validation macro recall:** 0.384.
+- **Final validation macro F1:** 0.283.
+- **Peak validation macro recall during training:** 0.470 at epoch 9; final-epoch checkpoint retained for the fixed-epoch comparison.
+
+### Validation per-class results
+
+| ID | Class | Precision | Recall | Support |
+|---:|---|---:|---:|---:|
+| 0 | Actinic keratoses and intraepithelial carcinoma | 0.400 | 0.121 | 33 |
+| 1 | Basal cell carcinoma | 0.283 | 0.500 | 52 |
+| 2 | Benign keratosis-like lesions | 0.210 | 0.718 | 110 |
+| 3 | Dermatofibroma | 0.011 | 0.167 | 12 |
+| 4 | Melanoma | 0.250 | 0.243 | 111 |
+| 5 | Melanocytic nevi | 0.990 | 0.297 | 671 |
+| 6 | Vascular lesions | 0.273 | 0.643 | 14 |
+
+Compared with weighted 28 × 28, the final 64 × 64 model had higher macro recall (0.384 vs 0.311) and macro F1 (0.283 vs 0.252), but lower accuracy (0.345 vs 0.418). It caught 27 of 111 validation melanomas and missed 84. Recall varied by class: it improved for basal cell carcinoma and vascular lesions, but decreased for melanoma, benign keratosis-like lesions, and nevi. This is a different error trade-off, not a reliable diagnostic result.
+
+| Experiment | Resolution | Loss | Validation accuracy | Macro recall | Macro F1 |
+|---|---:|---|---:|---:|---:|
+| CNN baseline | 28 × 28 | Unweighted | 0.688 | 0.213 | 0.201 |
+| CNN weighted | 28 × 28 | Inverse-frequency weighted | 0.418 | 0.311 | 0.252 |
+| CNN baseline | 64 × 64 | Unweighted | 0.681 | 0.191 | 0.181 |
+| CNN weighted | 64 × 64 | Inverse-frequency weighted | 0.345 | 0.384 | 0.283 |
+
+All comparisons above use final-epoch checkpoints from 10-epoch runs. Macro recall peaked before the final epoch in all four runs. Before choosing a model for Grad-CAM, implement an explicit checkpoint-selection rule based on validation data, report the selection rule, and retain the test split for a final locked evaluation.
+
+### Confusion matrix
+
+Rows are true labels and columns are predicted labels, ordered by class ID 0 through 6.
+
+```text
+[[  4,   9,  14,   6,   0,   0,   0],
+ [  0,  26,  22,   3,   0,   1,   0],
+ [  3,  13,  79,  10,   5,   0,   0],
+ [  0,   8,   2,   2,   0,   0,   0],
+ [  1,   4,  71,   4,  27,   1,   3],
+ [  2,  30, 188, 155,  76, 199,  21],
+ [  0,   2,   0,   3,   0,   0,   9]]
 ```
