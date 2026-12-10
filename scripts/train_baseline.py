@@ -1,5 +1,6 @@
-"""Train the unweighted seven-class CNN baseline."""
+"""Train the seven-class CNN with unweighted or inverse-frequency loss."""
 
+import argparse
 from pathlib import Path
 
 import torch
@@ -12,6 +13,14 @@ from xai_derma.training import evaluate, train_one_epoch
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--weighted",
+        action="store_true",
+        help="train with inverse-frequency class weights from the training split",
+    )
+    args = parser.parse_args()
+
     seed = 42
     epochs = 10
     batch_size = 32
@@ -23,23 +32,42 @@ def main() -> None:
         "mps" if torch.backends.mps.is_available() else "cpu"
     )
     print(f"Training device: {device}")
-    print("Baseline loss: unweighted cross-entropy")
+    loss_description = (
+        "inverse-frequency weighted cross-entropy"
+        if args.weighted
+        else "unweighted cross-entropy"
+    )
+    print(f"Training loss: {loss_description}")
 
     project_dir = Path(__file__).resolve().parents[1]
     loaders = make_dataloaders(project_dir / "data", batch_size, seed)
     model = SkinLesionCNN(num_classes=num_classes).to(device)
-    loss_function = nn.CrossEntropyLoss()
+    class_weights = None
+    if args.weighted:
+        train_labels = torch.as_tensor(
+            loaders["train"].dataset.labels.reshape(-1), dtype=torch.int64
+        )
+        class_counts = torch.bincount(train_labels, minlength=num_classes).float()
+        class_weights = class_counts.sum() / (num_classes * class_counts)
+        print("Class weights from training split only:")
+        for class_id, weight in enumerate(class_weights.tolist()):
+            print(f"  class {class_id}: {weight:.3f}")
+
+    training_loss = nn.CrossEntropyLoss(
+        weight=class_weights.to(device) if class_weights is not None else None
+    )
+    validation_loss = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
 
     final_validation_metrics = {}
     for epoch in range(1, epochs + 1):
         train_loss = train_one_epoch(
-            model, loaders["train"], loss_function, optimizer, device
+            model, loaders["train"], training_loss, optimizer, device
         )
         final_validation_metrics = evaluate(
             model,
             loaders["val"],
-            loss_function,
+            validation_loss,
             device,
             num_classes,
         )
@@ -51,7 +79,12 @@ def main() -> None:
             f"val macro recall {final_validation_metrics['macro_recall']:.3f}"
         )
 
-    checkpoint_path = project_dir / "artifacts" / "dermamnist_cnn_28.pt"
+    checkpoint_name = (
+        "dermamnist_cnn_28_weighted.pt"
+        if args.weighted
+        else "dermamnist_cnn_28.pt"
+    )
+    checkpoint_path = project_dir / "artifacts" / checkpoint_name
     checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
     checkpoint = {
         "model_state_dict": {
@@ -65,7 +98,14 @@ def main() -> None:
         "epochs": epochs,
         "batch_size": batch_size,
         "learning_rate": learning_rate,
-        "loss": "unweighted cross-entropy",
+        "loss": (
+            "inverse-frequency weighted cross-entropy"
+            if args.weighted
+            else "unweighted cross-entropy"
+        ),
+        "class_weights": (
+            class_weights.tolist() if class_weights is not None else None
+        ),
         "final_validation_metrics": final_validation_metrics,
     }
     torch.save(checkpoint, checkpoint_path)

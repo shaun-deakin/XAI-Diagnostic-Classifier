@@ -1,5 +1,6 @@
-"""Report validation metrics for the saved baseline checkpoint."""
+"""Report validation metrics for a saved classifier checkpoint."""
 
+import argparse
 from pathlib import Path
 
 import torch
@@ -12,8 +13,16 @@ from xai_derma.training import evaluate
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--checkpoint",
+        default="dermamnist_cnn_28.pt",
+        help="checkpoint filename under artifacts/",
+    )
+    args = parser.parse_args()
+
     project_dir = Path(__file__).resolve().parents[1]
-    checkpoint_path = project_dir / "artifacts" / "dermamnist_cnn_28.pt"
+    checkpoint_path = project_dir / "artifacts" / args.checkpoint
     device = torch.device(
         "mps" if torch.backends.mps.is_available() else "cpu"
     )
