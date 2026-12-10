@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xai-derma"
+version = "0.1.0"
+description = "Educational seven-class skin-lesion image classification and explainability project"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "torch>=2.8",
+    "torchvision",
+    "monai",
+    "medmnist",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
