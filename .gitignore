@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.python-version
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data and generated model artifacts
+data/**
+!data/.gitkeep
+*.pt
+*.pth
+*.onnx
+artifacts/
+outputs/
+
+# macOS and editors
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Environment secrets
+.env
+.env.*
+!.env.example

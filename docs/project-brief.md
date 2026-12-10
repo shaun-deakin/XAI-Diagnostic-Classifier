@@ -1,0 +1,51 @@
+# Project brief: explainable skin-lesion image classifier
+
+**Status:** Learning prototype; scope to review before implementation.
+
+## 1. Intended use (working draft)
+
+This software is an educational research prototype for exploring image classification and model interpretability. It accepts a single dermatoscopic image and returns scores for the seven DermaMNIST classes, alongside a Grad-CAM visualization for model inspection.
+
+It is intended for use by the project author and learners evaluating machine-learning behavior. It is not intended to diagnose a patient, screen a population, recommend treatment, or support clinical decisions. A clinician should not use its output to change care.
+
+## 2. Inputs, outputs, and boundaries
+
+- **Input:** one color dermatoscopic image, subject to the image format and size requirements we define in the implementation.
+- **Output:** one score per model class, the highest-scoring class, and a Grad-CAM overlay associated with that prediction.
+- **Out of scope:** non-dermatoscopic photos, multiple images or patient history, urgency assessment, treatment recommendations, and autonomous clinical use.
+- **Failure behavior to design:** reject unreadable or unsupported files; communicate that unfamiliar image types and poor image quality can make outputs unreliable.
+
+## 3. Data and evaluation plan
+
+The initial learning dataset is DermaMNIST, a seven-class benchmark derived from HAM10000. Its images are standardized to 28 × 28 pixels, which makes it convenient for learning but limits what conclusions we can draw about real-world image quality and clinical use. We will use its provided train, validation, and test splits, inspect class balance, and keep the test split separate until final evaluation. Before making any patient-level separation claims, we must confirm what patient identifiers and split guarantees the dataset actually provides.
+
+We will report more than overall accuracy: per-class sensitivity/recall and precision, confusion matrix, macro-averaged metrics, and calibration or confidence limitations. Results describe this benchmark only; they do not establish clinical performance.
+
+## 4. Early hazards to examine
+
+| Hazard | Example harm or failure | Initial design / evaluation question |
+|---|---|---|
+| False reassurance | A malignant lesion is assigned a benign-looking class | How do per-class sensitivity and error examples expose this? |
+| Dataset mismatch or bias | Performance differs for images or populations unlike the benchmark | What subgroup and external-validation evidence is missing? |
+| Poor-quality or unsupported input | Scores are returned for a blurry, cropped, or non-dermatoscopic image | Can the interface detect basic input problems and state its limits? |
+| Misread heatmap | A user treats Grad-CAM as proof of correct reasoning | How do we label and explain it as a model-inspection visualization? |
+| Automation bias | A user defers to a confident-looking score | How do we prevent clinical-use framing and communicate uncertainty? |
+
+These are preliminary learning notes, not a completed ISO 14971 risk-management file or a claim of IEC 62304 classification. Those depend on the product's defined intended use and applicable regulatory analysis.
+
+## 5. Project decisions
+
+- **Task:** seven-class lesion classification.
+- **Development environment:** macOS 15.1 and Visual Studio Code 1.147.0.
+- **Version control:** Git locally, with GitHub as the intended portfolio host. Keep downloaded data and model artifacts out of Git; commit source, configuration, documentation, and small reproducible outputs.
+- **Framework choice:** Python and PyTorch for the first implementation. We will decide where MONAI adds value after the basic data and model pipeline is clear.
+- **Hardware:** not yet specified; choose batch size and training settings after checking the available Mac hardware.
+
+## 6. Learning and evidence plan
+
+Work in small steps and commit each coherent milestone. The commit history should show the reasoning and engineering decisions: project scope, reproducible data loading, baseline model, evaluation, Grad-CAM, risk documentation, and demo interface. Never commit patient data, downloaded datasets, credentials, or large generated model files.
+
+## Dataset reference
+
+- [Official MedMNIST v2 dataset page](https://medmnist.com/v2)
+- [MedMNIST v2 paper](https://www.nature.com/articles/s41597-022-01721-8)
