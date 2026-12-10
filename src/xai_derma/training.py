@@ -3,6 +3,19 @@
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
+from typing import TypedDict
+
+
+class EvaluationMetrics(TypedDict):
+    loss: float
+    accuracy: float
+    macro_recall: float
+    macro_precision: float
+    macro_f1: float
+    per_class_recall: list[float]
+    per_class_precision: list[float]
+    class_support: list[int]
+    confusion_matrix: list[list[int]]
 
 
 def train_one_epoch(
@@ -38,7 +51,7 @@ def evaluate(
     loss_function: nn.Module,
     device: torch.device,
     num_classes: int,
-) -> dict[str, float]:
+) -> EvaluationMetrics:
     """Evaluate on a non-training split and return loss and class-aware metrics."""
     model.eval()
     total_loss = 0.0
@@ -61,10 +74,22 @@ def evaluate(
 
     class_support = confusion.sum(dim=1)
     class_recall = confusion.diag().float() / class_support.clamp_min(1)
+    predicted_support = confusion.sum(dim=0)
+    class_precision = confusion.diag().float() / predicted_support.clamp_min(1)
+    class_f1 = (
+        2 * class_precision * class_recall
+        / (class_precision + class_recall).clamp_min(1e-12)
+    )
     accuracy = confusion.diag().sum().item() / confusion.sum().item()
 
     return {
         "loss": total_loss / len(loader.dataset),
         "accuracy": accuracy,
         "macro_recall": class_recall.mean().item(),
+        "macro_precision": class_precision.mean().item(),
+        "macro_f1": class_f1.mean().item(),
+        "per_class_recall": class_recall.tolist(),
+        "per_class_precision": class_precision.tolist(),
+        "class_support": class_support.tolist(),
+        "confusion_matrix": confusion.tolist(),
     }
