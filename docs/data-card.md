@@ -28,6 +28,7 @@ Counts were read locally with `scripts/inspect_dataset.py`; the images themselve
 
 - The class distribution is strongly imbalanced: melanocytic nevi account for about two-thirds of each split. A majority-class prediction would achieve about 67% accuracy while recalling none of the other classes.
 - The 28 × 28 resolution is useful for lightweight experimentation but omits detail available in clinical images and limits conclusions about image quality and deployment.
+- Visual inspection of one training image per class confirmed substantial pixelation at 28 × 28. Use this version for the first lightweight pipeline and baseline; assess a higher-resolution version before building the Grad-CAM demo.
 - This summary does not establish whether the provided splits are patient-level or independent by patient. Do not claim patient-level separation until the dataset metadata and split construction have been verified.
 - Benchmark performance does not establish clinical validity, safety, or generalization to other devices, populations, or care settings.
 
@@ -38,5 +39,6 @@ Keep the provided training, validation, and test splits separate. Use the valida
 ## References
 
 - [Official MedMNIST v2 page](https://medmnist.com/v2)
+- [Official MedMNIST+ resolution variants and files](https://zenodo.org/records/10519652)
 - [Official MedMNIST class mapping and dataset metadata](https://github.com/MedMNIST/MedMNIST/blob/main/medmnist/info.py)
 - [MedMNIST v2 paper](https://www.nature.com/articles/s41597-022-01721-8)
