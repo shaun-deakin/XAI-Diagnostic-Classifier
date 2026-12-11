@@ -172,7 +172,7 @@ Compared with weighted 28 × 28, the final 64 × 64 model had higher macro recal
 | CNN baseline | 64 × 64 | Unweighted | 0.681 | 0.191 | 0.181 |
 | CNN weighted | 64 × 64 | Inverse-frequency weighted | 0.345 | 0.384 | 0.283 |
 
-All comparisons above use final-epoch checkpoints from 10-epoch runs. Macro recall peaked before the final epoch in all four runs. Before choosing a model for Grad-CAM, implement an explicit checkpoint-selection rule based on validation data, report the selection rule, and retain the test split for a final locked evaluation.
+The comparison above uses final-epoch checkpoints from 10-epoch runs. Macro recall peaked before the final epoch in all four runs. A separate checkpoint-selection rule is now implemented: choose the epoch with the highest validation macro F1. The other three configurations must be rerun under this rule before comparing selected checkpoints. The selected validation score is for model selection, not an unbiased performance estimate; retain the test split for a final locked evaluation.
 
 ### Confusion matrix
 
@@ -187,3 +187,19 @@ Rows are true labels and columns are predicted labels, ordered by class ID 0 thr
  [  2,  30, 188, 155,  76, 199,  21],
  [  0,   2,   0,   3,   0,   0,   9]]
 ```
+
+### Validation-selected checkpoint
+
+The weighted 64 × 64 candidate was rerun with checkpoint selection by validation macro F1. Epoch 6 was selected with validation macro F1 0.341. Re-evaluating that checkpoint on the same validation split gave accuracy 0.475, macro recall 0.444, and macro F1 0.341. Because the validation split selected the epoch and is also used for this report, these figures are subject to selection optimism.
+
+| ID | Class | Precision | Recall | Support |
+|---:|---|---:|---:|---:|
+| 0 | Actinic keratoses and intraepithelial carcinoma | 0.123 | 0.545 | 33 |
+| 1 | Basal cell carcinoma | 0.250 | 0.538 | 52 |
+| 2 | Benign keratosis-like lesions | 0.296 | 0.427 | 110 |
+| 3 | Dermatofibroma | 0.125 | 0.083 | 12 |
+| 4 | Melanoma | 0.300 | 0.712 | 111 |
+| 5 | Melanocytic nevi | 0.990 | 0.444 | 671 |
+| 6 | Vascular lesions | 0.357 | 0.357 | 14 |
+
+For melanoma, the selected checkpoint found 79 of 111 validation cases and missed 32. It predicted melanoma 263 times, of which 184 were false positives. A higher recall therefore came with low precision. This remains a weak educational prototype, not a basis for clinical decisions.

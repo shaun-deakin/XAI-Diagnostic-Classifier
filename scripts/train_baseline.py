@@ -72,6 +72,10 @@ def main() -> None:
     optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
 
     final_validation_metrics = {}
+    best_validation_macro_f1 = -1.0
+    best_epoch = 0
+    best_state_dict = None
+    best_validation_metrics = None
     for epoch in range(1, epochs + 1):
         train_loss = train_one_epoch(
             model, loaders["train"], training_loss, optimizer, device
@@ -83,12 +87,21 @@ def main() -> None:
             device,
             num_classes,
         )
+        if final_validation_metrics["macro_f1"] > best_validation_macro_f1:
+            best_validation_macro_f1 = final_validation_metrics["macro_f1"]
+            best_epoch = epoch
+            best_state_dict = {
+                name: tensor.detach().cpu().clone()
+                for name, tensor in model.state_dict().items()
+            }
+            best_validation_metrics = final_validation_metrics.copy()
         print(
             f"Epoch {epoch:02d}/{epochs} | "
             f"train loss {train_loss:.4f} | "
             f"val loss {final_validation_metrics['loss']:.4f} | "
             f"val accuracy {final_validation_metrics['accuracy']:.3f} | "
-            f"val macro recall {final_validation_metrics['macro_recall']:.3f}"
+            f"val macro recall {final_validation_metrics['macro_recall']:.3f} | "
+            f"val macro F1 {final_validation_metrics['macro_f1']:.3f}"
         )
 
     checkpoint_name = (
@@ -98,11 +111,7 @@ def main() -> None:
     )
     checkpoint_path = project_dir / "artifacts" / checkpoint_name
     checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
-    checkpoint = {
-        "model_state_dict": {
-            name: tensor.detach().cpu()
-            for name, tensor in model.state_dict().items()
-        },
+    checkpoint_metadata = {
         "model_name": "SkinLesionCNN",
         "num_classes": num_classes,
         "image_size": args.size,
@@ -118,10 +127,37 @@ def main() -> None:
         "class_weights": (
             class_weights.tolist() if class_weights is not None else None
         ),
+    }
+    final_checkpoint = {
+        **checkpoint_metadata,
+        "model_state_dict": {
+            name: tensor.detach().cpu()
+            for name, tensor in model.state_dict().items()
+        },
+        "checkpoint_kind": "final_epoch",
+        "selected_epoch": epochs,
         "final_validation_metrics": final_validation_metrics,
     }
-    torch.save(checkpoint, checkpoint_path)
+    torch.save(final_checkpoint, checkpoint_path)
     print(f"\nSaved model checkpoint to: {checkpoint_path}")
+
+    best_checkpoint_path = checkpoint_path.with_name(
+        f"{checkpoint_path.stem}_best_macro_f1.pt"
+    )
+    best_checkpoint = {
+        **checkpoint_metadata,
+        "model_state_dict": best_state_dict,
+        "checkpoint_kind": "best_validation_checkpoint",
+        "selected_epoch": best_epoch,
+        "selection_metric": "validation_macro_f1",
+        "selection_value": best_validation_macro_f1,
+        "selected_validation_metrics": best_validation_metrics,
+    }
+    torch.save(best_checkpoint, best_checkpoint_path)
+    print(
+        f"Saved best validation macro-F1 checkpoint (epoch {best_epoch}) to: "
+        f"{best_checkpoint_path}"
+    )
     print("The test split was not used during training or model selection.")
 
 

@@ -35,6 +35,14 @@ def main() -> None:
     model.load_state_dict(checkpoint["model_state_dict"])
     model = model.to(device)
 
+    print(f"Checkpoint: {checkpoint_path.name}")
+    if "selection_metric" in checkpoint:
+        print(
+            f"Selected epoch: {checkpoint['selected_epoch']} by "
+            f"{checkpoint['selection_metric']}="
+            f"{checkpoint['selection_value']:.3f}"
+        )
+
     loaders = make_dataloaders(
         project_dir / "data",
         batch_size=32,
