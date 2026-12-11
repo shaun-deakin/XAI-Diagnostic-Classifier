@@ -17,7 +17,7 @@ It is intended for use by the project author and learners evaluating machine-lea
 
 ## 3. Data and evaluation plan
 
-The initial learning dataset is DermaMNIST, a seven-class benchmark derived from HAM10000. Its images are standardized to 28 × 28 pixels, which makes it convenient for learning but limits what conclusions we can draw about real-world image quality and clinical use. We use its provided train, validation, and test arrays, but a 2025 data-quality audit found lesion overlap across those partitions. Therefore, the benchmark's test results are not an independent estimate on unseen lesions and may be optimistic. Patient-level separation is not established. Any future lesion-disjoint experiment must be treated as a new protocol with fresh model selection and a separately reserved test set.
+The initial learning dataset was the official MedMNIST DermaMNIST split, derived from HAM10000 and standardized to 28 × 28 pixels. A 2025 data-quality audit found lesion overlap across those partitions, so the recorded test results are not an independent estimate on unseen lesions and may be optimistic. We have downloaded the authors' corrected DermaMNIST-C 28 × 28 release for a new experiment with fresh model selection and a separately reserved test set. The corrected split is reported as lesion-disjoint, but patient-level separation and external validity are not established. The small images still limit conclusions about real-world image quality and clinical use.
 
 We will report more than overall accuracy: per-class sensitivity/recall and precision, confusion matrix, macro-averaged metrics, and calibration or confidence limitations. Results describe this benchmark only; they do not establish clinical performance.
 

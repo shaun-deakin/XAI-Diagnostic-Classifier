@@ -53,6 +53,30 @@ On the provided DermaMNIST test array, the selected candidate achieved macro-F1 
 
 The app does not detect non-dermatoscopic or low-quality images or out-of-distribution inputs. DermaMNIST's official partitions have published lesion overlap. Grad-CAM is a coarse visualization and is not proof of model reasoning or a safety control. See [the Grad-CAM notes](docs/xai-notes.md).
 
+## Lesion-disjoint experiment
+
+The original MedMNIST split has a documented same-lesion overlap. A corrected 28 × 28 release is stored locally at `data/corrected/dermamnist_corrected_28.npz` and is ignored by Git. Its source, checksum, license, split sizes, and limitations are recorded in the [data card](docs/data-card.md).
+
+Inspect the corrected archive:
+
+```bash
+python scripts/inspect_dataset.py --dataset-file data/corrected/dermamnist_corrected_28.npz
+```
+
+Train a fresh weighted 28 × 28 candidate and select an epoch using the corrected validation split:
+
+```bash
+python scripts/train_baseline.py --size 28 --weighted --dataset-file data/corrected/dermamnist_corrected_28.npz
+```
+
+The checkpoint records the dataset path, and validation evaluation will load that same archive:
+
+```bash
+python scripts/evaluate_validation.py --checkpoint dermamnist_corrected_cnn_28_weighted_best_macro_f1.pt
+```
+
+The corrected validation split is small, especially for rare classes. Do not compare its validation score directly with the old model's score as if only the split had changed; the clean experiment uses different samples and a smaller validation set. Keep the corrected test split untouched until the candidate and evaluation plan are locked.
+
 ## License and dataset
 
 The project license and dataset license/usage conditions must be reviewed before public release. DermaMNIST is listed as CC BY-NC 4.0. No dataset images or trained weights are tracked by Git. See the [official MedMNIST documentation](https://medmnist.com/v2) and the [project brief](docs/project-brief.md).

@@ -26,6 +26,11 @@ def main() -> None:
         default=28,
         help="square image size in pixels",
     )
+    parser.add_argument(
+        "--dataset-file",
+        type=Path,
+        help="optional split-based DermaMNIST NPZ; paths are relative to the project root",
+    )
     args = parser.parse_args()
 
     seed = 42
@@ -52,7 +57,26 @@ def main() -> None:
         batch_size=batch_size,
         seed=seed,
         size=args.size,
+        npz_path=(
+            project_dir / args.dataset_file
+            if args.dataset_file is not None
+            else None
+        ),
     )
+    dataset_file = (
+        (project_dir / args.dataset_file).resolve()
+        if args.dataset_file is not None
+        else None
+    )
+    if dataset_file is not None:
+        dataset_file = dataset_file.relative_to(project_dir.resolve())
+        dataset_name = "DermaMNIST-C"
+        print(f"Training dataset: {dataset_name} ({dataset_file})")
+        checkpoint_prefix = "dermamnist_corrected"
+    else:
+        dataset_name = "DermaMNIST"
+        print(f"Training dataset: {dataset_name} (MedMNIST official split)")
+        checkpoint_prefix = "dermamnist"
     model = SkinLesionCNN(num_classes=num_classes).to(device)
     class_weights = None
     if args.weighted:
@@ -105,14 +129,18 @@ def main() -> None:
         )
 
     checkpoint_name = (
-        f"dermamnist_cnn_{args.size}_weighted.pt"
+        f"{checkpoint_prefix}_cnn_{args.size}_weighted.pt"
         if args.weighted
-        else f"dermamnist_cnn_{args.size}.pt"
+        else f"{checkpoint_prefix}_cnn_{args.size}.pt"
     )
     checkpoint_path = project_dir / "artifacts" / checkpoint_name
     checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
     checkpoint_metadata = {
         "model_name": "SkinLesionCNN",
+        "dataset_name": dataset_name,
+        "dataset_file": (
+            dataset_file.as_posix() if dataset_file is not None else None
+        ),
         "num_classes": num_classes,
         "image_size": args.size,
         "seed": seed,

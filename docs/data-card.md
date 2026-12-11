@@ -36,6 +36,28 @@ Counts were read locally with `scripts/inspect_dataset.py`; the images themselve
 
 Keep the provided arrays separate in code, but disclose that lesions overlap across those partitions. The test score already recorded in the experiment log is a one-time evaluation of the candidate, not an independent estimate on unseen lesions; do not tune from it. A future, separately defined experiment should use lesion-disjoint partitions and its own model-selection process. Report per-class sensitivity/recall, macro-averaged metrics, a confusion matrix, and overall accuracy together. Do not infer clinical safety from a heatmap or confidence score.
 
+## Corrected split for the next experiment
+
+- **Dataset:** DermaMNIST-C, the corrected release accompanying Abhishek et al. (2025).
+- **Local path:** `data/corrected/dermamnist_corrected_28.npz` (ignored by Git).
+- **Resolution and format:** 28 × 28 RGB arrays, `uint8` pixels from 0 to 255.
+- **Verified MD5:** `96e2862980877d45d9cacb5c25de6950`.
+- **License:** CC BY-NC 4.0; do not commit the data, and review license implications before commercial use or distributing a model.
+- **Split counts:** 8,215 train; 573 validation; 1,227 test.
+- **Class counts, train / validation / test:**
+
+| ID | Class | Train | Validation | Test |
+|---:|---|---:|---:|---:|
+| 0 | Actinic keratoses and intraepithelial carcinoma | 273 | 19 | 35 |
+| 1 | Basal cell carcinoma | 448 | 22 | 44 |
+| 2 | Benign keratosis-like lesions | 944 | 50 | 105 |
+| 3 | Dermatofibroma | 102 | 5 | 8 |
+| 4 | Melanoma | 1,021 | 22 | 70 |
+| 5 | Melanocytic nevi | 5,309 | 448 | 948 |
+| 6 | Vascular lesions | 118 | 7 | 17 |
+
+The authors report that this corrected version eliminates cross-partition lesion overlap by moving images of lesions found in the training partition into training. It is lesion-disjoint according to that correction, but this project has not independently audited the split and does not establish patient-level separation or external validity. The validation split has only 22 melanoma, five dermatofibroma, and seven vascular-lesion examples, so per-class validation metrics will be noisy. The test split has 70 melanoma examples and even smaller supports for rare classes. Results from this new 28 × 28 experiment must be reported separately from the earlier experiment on the original split.
+
 ## References
 
 - [Official MedMNIST v2 page](https://medmnist.com/v2)
@@ -43,3 +65,4 @@ Keep the provided arrays separate in code, but disclose that lesions overlap acr
 - [Official MedMNIST class mapping and dataset metadata](https://github.com/MedMNIST/MedMNIST/blob/main/medmnist/info.py)
 - [MedMNIST v2 paper](https://www.nature.com/articles/s41597-022-01721-8)
 - [Abhishek et al., Investigating the Quality of DermaMNIST and Fitzpatrick17k Dermatological Image Datasets, Scientific Data (2025)](https://www.nature.com/articles/s41597-025-04382-5)
+- [DermaMNIST-C data release on Zenodo](https://zenodo.org/records/12739457)

@@ -36,6 +36,9 @@ def main() -> None:
     model = model.to(device)
 
     print(f"Checkpoint: {checkpoint_path.name}")
+    dataset_file = checkpoint.get("dataset_file")
+    if dataset_file is not None:
+        print(f"Validation dataset: {checkpoint['dataset_name']} ({dataset_file})")
     if "selection_metric" in checkpoint:
         print(
             f"Selected epoch: {checkpoint['selected_epoch']} by "
@@ -47,6 +50,7 @@ def main() -> None:
         project_dir / "data",
         batch_size=32,
         size=checkpoint["image_size"],
+        npz_path=(project_dir / dataset_file if dataset_file is not None else None),
     )
     metrics = evaluate(
         model,
