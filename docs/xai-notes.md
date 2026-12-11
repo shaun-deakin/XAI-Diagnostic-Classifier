@@ -36,9 +36,15 @@ A map that changes as model parameters are randomized is evidence that this expl
 
 ### Initial one-image randomization result
 
-On the first corrected-validation melanoma (classified as melanoma by the trained model; uncalibrated score 0.278), Spearman correlation to the trained map was 0.977 after randomizing only the classifier, 0.378 after additionally randomizing the final convolution, −0.215 after randomizing through the middle convolution, and −0.270 after randomizing all convolution layers. The map was nearly unchanged by the classifier-only reset for this image, then changed as convolutional weights were randomized. This mixed single-image result is a reason to repeat the check across validation examples; it is not a pass/fail conclusion about Grad-CAM overall.
+On the first corrected-validation melanoma (classified as melanoma by the trained model; uncalibrated score 0.278), Spearman correlation to the trained map was 0.977 after randomizing only the classifier, 0.378 after additionally randomizing the final convolution, −0.215 after randomizing through the middle convolution, and −0.270 after randomizing all convolution layers. The map was nearly unchanged by the classifier-only reset for this image, then changed as convolutional weights were randomized. This was an initial single-image observation, not a pass/fail conclusion about Grad-CAM overall.
 
-The initial one-image grid is `outputs/gradcam_randomization_validation.png` and is ignored by Git. The experiment used validation data only; the corrected test split was not loaded. Multi-image results will be added after the follow-up script run.
+The initial one-image grid is `outputs/gradcam_randomization_validation.png` and is ignored by Git.
+
+### Follow-up across corrected validation melanomas
+
+The follow-up run compared maps for all 22 corrected-validation melanomas, with the melanoma class fixed as the explanation target. The trained model predicted melanoma for 19 of the 22 images. Median (mean) Spearman correlation to each trained map was 0.964 (0.905) after classifier randomization, 0.201 (0.157) after randomizing through the final convolution, −0.089 (−0.081) through the middle convolution, and −0.244 (−0.204) through the first convolution. The corresponding ranges were 0.570 to 0.994, −0.283 to 0.467, −0.215 to 0.212, and −0.575 to 0.336.
+
+Correlation was defined for 22/22, 20/22, 8/22, and 22/22 maps at those stages, respectively. Undefined correlations arise when a map has no rank variation, so the valid sample count drops at the intermediate stages; the summaries there describe only the maps with defined correlations. Randomization was cumulative: each stage also retains the resets from preceding stages. This small, single-seed validation sanity check suggests maps changed substantially as convolutional weights were randomized, while often remaining similar after classifier-only randomization. It does not establish causal feature importance, medical validity, or clinical utility. The corrected test split was not loaded. The representative grid is `outputs/gradcam_randomization_validation_grid.png` and is ignored by Git.
 
 ## References
 
