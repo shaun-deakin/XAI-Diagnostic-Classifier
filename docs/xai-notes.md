@@ -28,7 +28,14 @@ These maps are upsampled from 7 × 7 activations, so they are very coarse. The t
 
 The image output is kept under the ignored `outputs/` directory. Do not publish dataset-derived images or heatmaps until the dataset license and the intended public use have been reviewed.
 
+## Model-parameter randomization check
+
+`scripts/check_gradcam_randomization.py` compares a trained Grad-CAM map with maps from models whose parameters are progressively reinitialized, starting at the classifier and moving backward through the convolutional layers. It uses one fixed melanoma image from the corrected validation split and always explains the melanoma class, so changes in prediction class do not confound the map comparison. It reports Spearman rank correlation with the trained map and saves an overlay grid. The corrected test split is not loaded.
+
+A map that changes as model parameters are randomized is evidence that this explanation depends on those parameters for the selected image. It does not show that the highlighted pixels are causally important, medically meaningful, or useful to a clinician. This is one sanity check on one example, not a validation of Grad-CAM for clinical use.
+
 ## References
 
 - Selvaraju et al., [Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization](https://arxiv.org/abs/1610.02391).
+- Adebayo et al., [Sanity Checks for Saliency Maps (NeurIPS 2018)](https://proceedings.neurips.cc/paper/2018/hash/294a8ed24b1ad22ec2e7efea049b8737-Abstract.html).
 - PyTorch, [`Tensor.register_hook`](https://docs.pytorch.org/docs/stable/generated/torch.Tensor.register_hook.html).
