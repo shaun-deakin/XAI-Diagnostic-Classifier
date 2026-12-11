@@ -20,6 +20,12 @@ The generated validation grid showed a hotspot over the lesion for a correctly p
 
 That first grid used the original DermaMNIST split, which has documented lesion overlap. The current script now selects examples from the corrected validation split; inspect its output separately before making any qualitative claims about the 28 × 28 candidate.
 
+## Corrected 28 × 28 candidate: validation examples
+
+The updated script selected one correctly classified melanoma (top class melanoma, uncalibrated softmax score 0.278) and one missed melanoma (predicted vascular lesions, uncalibrated top-class score 0.434). It generated separate maps for the missed image's predicted class and the melanoma class. The model's top-class score was higher for the wrong prediction in this selected pair; scores from separate images are not calibrated and should not be compared as certainty.
+
+These maps are upsampled from 7 × 7 activations, so they are very coarse. The target class changes the map, but this selected pair cannot establish that the model localizes medically meaningful features or that Grad-CAM improves decisions. This is a validation-only qualitative observation; no test images were used.
+
 The image output is kept under the ignored `outputs/` directory. Do not publish dataset-derived images or heatmaps until the dataset license and the intended public use have been reviewed.
 
 ## References
