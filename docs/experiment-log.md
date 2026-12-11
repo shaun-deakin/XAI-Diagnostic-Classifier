@@ -249,3 +249,47 @@ Rows are true labels and columns are predicted labels, ordered by class ID 0 thr
  [161,  80, 155,  11, 307, 620,   7],
  [  3,  11,   2,   1,   1,   1,  10]]
 ```
+
+## DermaMNIST-C weighted CNN candidate (validation-selected)
+
+- **Dataset:** DermaMNIST-C, 28 × 28 RGB; authors' corrected lesion-disjoint splits.
+- **Dataset file:** `data/corrected/dermamnist_corrected_28.npz` (local only; ignored by Git).
+- **Run:** 10 epochs, seed 42, batch size 32, Adam learning rate 0.001, MPS device.
+- **Training loss:** inverse-frequency weighted cross-entropy, weights calculated from the corrected training split only.
+- **Checkpoint rule:** highest validation macro F1 across the 10 epochs.
+- **Selected checkpoint:** `artifacts/dermamnist_corrected_cnn_28_weighted_best_macro_f1.pt`, epoch 10.
+- **Validation loss:** 0.8559.
+- **Validation accuracy:** 0.693.
+- **Validation macro recall:** 0.568.
+- **Validation macro F1:** 0.408.
+- **Test split:** not loaded or evaluated during training or candidate selection.
+
+### Validation per-class results
+
+| ID | Class | Precision | Recall | Support |
+|---:|---|---:|---:|---:|
+| 0 | Actinic keratoses and intraepithelial carcinoma | 0.162 | 0.316 | 19 |
+| 1 | Basal cell carcinoma | 0.262 | 0.500 | 22 |
+| 2 | Benign keratosis-like lesions | 0.483 | 0.280 | 50 |
+| 3 | Dermatofibroma | 0.077 | 0.400 | 5 |
+| 4 | Melanoma | 0.224 | 0.864 | 22 |
+| 5 | Melanocytic nevi | 0.994 | 0.757 | 448 |
+| 6 | Vascular lesions | 0.462 | 0.857 | 7 |
+
+The model identified 19 of 22 validation melanomas and missed 3, while making 66 false-positive melanoma predictions (precision 0.224). The validation accuracy of 0.693 is below the majority-class baseline of 448 / 573 = 0.782. Macro F1 and macro recall capture some performance on minority classes that accuracy hides, but the small supports make the per-class estimates unstable. The reported validation metrics also selected the checkpoint and are therefore subject to selection optimism. Do not compare these numbers directly with the old model's metrics: it used the original, overlapping partitions and different samples.
+
+This checkpoint is the candidate for a one-time evaluation on the corrected test split. No threshold or model changes are planned from those test results.
+
+### Validation confusion matrix
+
+Rows are true labels and columns are predicted labels, ordered by class ID 0 through 6.
+
+```text
+[[  6,   6,   1,   1,   5,   0,   0],
+ [  8,  11,   2,   1,   0,   0,   0],
+ [  7,  11,  14,   2,  14,   2,   0],
+ [  0,   3,   0,   2,   0,   0,   0],
+ [  2,   0,   0,   0,  19,   0,   1],
+ [ 14,  11,  12,  19,  47, 339,   6],
+ [  0,   0,   0,   1,   0,   0,   6]]
+```

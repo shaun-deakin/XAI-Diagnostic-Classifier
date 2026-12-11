@@ -75,7 +75,17 @@ The checkpoint records the dataset path, and validation evaluation will load tha
 python scripts/evaluate_validation.py --checkpoint dermamnist_corrected_cnn_28_weighted_best_macro_f1.pt
 ```
 
-The corrected validation split is small, especially for rare classes. Do not compare its validation score directly with the old model's score as if only the split had changed; the clean experiment uses different samples and a smaller validation set. Keep the corrected test split untouched until the candidate and evaluation plan are locked.
+The corrected validation split is small, especially for rare classes. Do not compare its validation score directly with the old model's score as if only the split had changed; the clean experiment uses different samples and a smaller validation set. The corrected test split was not opened during training or validation and is reserved for a one-time evaluation of the selected candidate.
+
+The weighted 28 × 28 candidate is selected at epoch 10 with validation macro-F1 0.408. Its melanoma recall is 0.864 (19 of 22 cases), with precision 0.224; its 0.693 accuracy is below the validation majority-class baseline of 0.782. These validation metrics selected the checkpoint, and the small class supports make them unstable. The locked test evaluation is pending; see [the experiment log](docs/experiment-log.md).
+
+Run the one-time evaluation on the corrected test split only after candidate selection:
+
+```bash
+python scripts/evaluate_corrected_test.py
+```
+
+This script verifies the dataset checksum and loads only the corrected test split. Do not tune the model or thresholds from its results.
 
 ## License and dataset
 
