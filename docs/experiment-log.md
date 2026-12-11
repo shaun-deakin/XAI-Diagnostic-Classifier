@@ -293,3 +293,39 @@ Rows are true labels and columns are predicted labels, ordered by class ID 0 thr
  [ 14,  11,  12,  19,  47, 339,   6],
  [  0,   0,   0,   1,   0,   0,   6]]
 ```
+
+## DermaMNIST-C one-time test evaluation
+
+- **Checkpoint:** `artifacts/dermamnist_corrected_cnn_28_weighted_best_macro_f1.pt`, selected at epoch 10 by validation macro F1.
+- **Dataset:** corrected DermaMNIST-C 28 × 28 split; the file checksum was verified before evaluation.
+- **Test split:** loaded and evaluated once after candidate selection. No model, epoch, threshold, or preprocessing changes were made from these results.
+- **Test loss:** 0.8883.
+- **Test accuracy:** 0.676.
+- **Test macro recall:** 0.551.
+- **Test macro F1:** 0.400.
+
+| ID | Class | Precision | Recall | Support |
+|---:|---|---:|---:|---:|
+| 0 | Actinic keratoses and intraepithelial carcinoma | 0.188 | 0.371 | 35 |
+| 1 | Basal cell carcinoma | 0.293 | 0.659 | 44 |
+| 2 | Benign keratosis-like lesions | 0.461 | 0.333 | 105 |
+| 3 | Dermatofibroma | 0.096 | 0.625 | 8 |
+| 4 | Melanoma | 0.200 | 0.543 | 70 |
+| 5 | Melanocytic nevi | 0.980 | 0.738 | 948 |
+| 6 | Vascular lesions | 0.370 | 0.588 | 17 |
+
+The test accuracy of 0.676 is below the majority-class baseline of 948 / 1,227 = 0.773. For melanoma, the model identified 38 of 70 cases and missed 32. It predicted melanoma 190 times, so 152 predictions were false positives (precision 0.200). The test macro F1 is close to the selected validation macro F1, but this single small benchmark does not establish clinical performance, patient-level generalization, or external validity. Authors report that DermaMNIST-C corrects lesion overlap; this project has not independently audited the identity grouping. Do not change the model or thresholds based on this test result.
+
+### Test confusion matrix
+
+Rows are true labels and columns are predicted labels, ordered by class ID 0 through 6.
+
+```text
+[[ 13,  12,   1,   3,   4,   2,   0],
+ [  8,  29,   2,   0,   2,   0,   3],
+ [ 11,  18,  35,   5,  30,   4,   2],
+ [  1,   0,   0,   5,   0,   2,   0],
+ [ 11,   0,  13,   1,  38,   6,   1],
+ [ 25,  34,  25,  37, 116, 700,  11],
+ [  0,   6,   0,   1,   0,   0,  10]]
+```

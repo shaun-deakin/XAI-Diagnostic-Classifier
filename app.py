@@ -17,11 +17,10 @@ PROJECT_DIR = Path(__file__).resolve().parent
 CHECKPOINT_PATH = (
     PROJECT_DIR
     / "artifacts"
-    / "dermamnist_cnn_64_weighted_best_macro_f1.pt"
+    / "dermamnist_corrected_cnn_28_weighted_best_macro_f1.pt"
 )
 CLASS_NAMES = INFO["dermamnist"]["label"]
 PREPROCESS = ToTensor()
-RESIZE = Resize((64, 64), interpolation=InterpolationMode.BILINEAR)
 
 
 @st.cache_resource
@@ -51,12 +50,11 @@ def main() -> None:
 
     st.warning(
         "Not for diagnosis, screening, treatment, or patient-care decisions. "
-        "On the provided DermaMNIST test array, this model had macro-F1 0.333, "
-        "melanoma recall 0.605, and melanoma precision 0.268; it missed 88 of "
-        "223 melanoma examples. Published research found lesion overlap "
-        "between the official training and test partitions, so these results "
-        "may be optimistic and are not an independent estimate on unseen "
-        "lesions. They do not establish clinical performance."
+        "On the corrected DermaMNIST-C test split, this model had macro-F1 "
+        "0.400, melanoma recall 0.543 (38 of 70; 32 missed), and melanoma "
+        "precision 0.200 (152 false-positive melanoma predictions). Accuracy "
+        "was 0.676, below the 0.773 majority-class baseline. These low-resolution "
+        "benchmark results do not establish clinical performance."
     )
     st.info(
         "Upload a dermatoscopic image only. This demo does not detect blur, "
@@ -66,7 +64,10 @@ def main() -> None:
 
     if not CHECKPOINT_PATH.exists():
         st.error("The selected model checkpoint is missing from artifacts/.")
-        st.code("python scripts/train_baseline.py --size 64 --weighted")
+        st.code(
+            "python scripts/train_baseline.py --size 28 --weighted "
+            "--dataset-file data/corrected/dermamnist_corrected_28.npz"
+        )
         st.stop()
 
     try:
@@ -98,7 +99,12 @@ def main() -> None:
         st.error("The uploaded file could not be decoded as a PNG or JPEG image.")
         st.stop()
 
-    model_image = RESIZE(original_image)
+    image_size = checkpoint["image_size"]
+    resize = Resize(
+        (image_size, image_size),
+        interpolation=InterpolationMode.BILINEAR,
+    )
+    model_image = resize(original_image)
     image_tensor = PREPROCESS(model_image)
 
     with st.spinner("Generating model output and Grad-CAM map…"):
@@ -126,9 +132,9 @@ def main() -> None:
     )
     input_column.image(
         model_image,
-        caption="Resized 64 × 64 model input",
+        caption=f"Resized {image_size} × {image_size} model input",
         width="stretch",
-        alt="Image resized to the model's 64 by 64 input size",
+        alt=f"Image resized to the model's {image_size} by {image_size} input size",
     )
     overlay_column.image(
         to_pil_image(overlay),

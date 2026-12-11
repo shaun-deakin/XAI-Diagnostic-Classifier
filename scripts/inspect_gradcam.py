@@ -16,7 +16,7 @@ def main() -> None:
     checkpoint_path = (
         project_dir
         / "artifacts"
-        / "dermamnist_cnn_64_weighted_best_macro_f1.pt"
+        / "dermamnist_corrected_cnn_28_weighted_best_macro_f1.pt"
     )
     device = torch.device(
         "mps" if torch.backends.mps.is_available() else "cpu"
@@ -32,6 +32,8 @@ def main() -> None:
         project_dir / "data",
         batch_size=32,
         size=checkpoint["image_size"],
+        splits=("val",),
+        npz_path=project_dir / checkpoint["dataset_file"],
     )
     examples = {"true_positive": None, "false_negative": None}
     melanoma_id = 4
@@ -104,7 +106,9 @@ def main() -> None:
     )
     cam_generator.close()
 
-    output_path = project_dir / "outputs" / "gradcam_validation_examples.png"
+    output_path = (
+        project_dir / "outputs" / "gradcam_corrected_validation_examples.png"
+    )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     save_image(make_grid(panels, nrow=3, padding=8), output_path)
 
