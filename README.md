@@ -87,13 +87,13 @@ python scripts/evaluate_corrected_test.py
 
 This script verifies the dataset checksum and loads only the corrected test split. Do not tune the model or thresholds from its results.
 
-Check whether the current Grad-CAM map changes when model weights are randomized. This uses one corrected validation image and does not load test data:
+Check whether Grad-CAM maps change when model weights are randomized. This compares maps across all 22 melanoma images in corrected validation and does not load test data:
 
 ```bash
 python scripts/check_gradcam_randomization.py
 ```
 
-The randomization check is a sanity check on explanation dependence, not proof of faithfulness or clinical usefulness. See [the XAI notes](docs/xai-notes.md).
+The script reports median, mean, and range of Spearman correlations, plus a representative overlay grid. The randomization check is a sanity check on explanation dependence, not proof of faithfulness or clinical usefulness. See [the XAI notes](docs/xai-notes.md).
 
 ## License and dataset
 

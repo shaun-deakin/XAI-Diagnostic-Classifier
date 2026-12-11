@@ -30,15 +30,15 @@ The image output is kept under the ignored `outputs/` directory. Do not publish 
 
 ## Model-parameter randomization check
 
-`scripts/check_gradcam_randomization.py` compares a trained Grad-CAM map with maps from models whose parameters are progressively reinitialized, starting at the classifier and moving backward through the convolutional layers. It uses one fixed melanoma image from the corrected validation split and always explains the melanoma class, so changes in prediction class do not confound the map comparison. It reports Spearman rank correlation with the trained map and saves an overlay grid. The corrected test split is not loaded.
+`scripts/check_gradcam_randomization.py` compares trained Grad-CAM maps with maps from models whose parameters are progressively reinitialized, starting at the classifier and moving backward through the convolutional layers. It repeats the comparison across all 22 melanoma images in corrected validation and always explains the melanoma class, so changes in prediction class do not confound map comparisons. It reports median, mean, and range of Spearman rank correlation to the trained maps, and saves an overlay grid for the first validation melanoma. The corrected test split is not loaded.
 
-A map that changes as model parameters are randomized is evidence that this explanation depends on those parameters for the selected image. It does not show that the highlighted pixels are causally important, medically meaningful, or useful to a clinician. This is one sanity check on one example, not a validation of Grad-CAM for clinical use.
+A map that changes as model parameters are randomized is evidence that this explanation depends on those parameters for the selected images. It does not show that the highlighted pixels are causally important, medically meaningful, or useful to a clinician. This is one sanity check on a small validation subset, not a validation of Grad-CAM for clinical use.
 
-### First randomization result
+### Initial one-image randomization result
 
 On the first corrected-validation melanoma (classified as melanoma by the trained model; uncalibrated score 0.278), Spearman correlation to the trained map was 0.977 after randomizing only the classifier, 0.378 after additionally randomizing the final convolution, −0.215 after randomizing through the middle convolution, and −0.270 after randomizing all convolution layers. The map was nearly unchanged by the classifier-only reset for this image, then changed as convolutional weights were randomized. This mixed single-image result is a reason to repeat the check across validation examples; it is not a pass/fail conclusion about Grad-CAM overall.
 
-The saved comparison grid is `outputs/gradcam_randomization_validation.png` and is ignored by Git. The experiment used validation data only; the corrected test split was not loaded.
+The initial one-image grid is `outputs/gradcam_randomization_validation.png` and is ignored by Git. The experiment used validation data only; the corrected test split was not loaded. Multi-image results will be added after the follow-up script run.
 
 ## References
 
