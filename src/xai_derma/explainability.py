@@ -5,6 +5,25 @@ import torch.nn.functional as F
 from torch import nn
 
 
+def colorize_heatmap(heatmap: torch.Tensor) -> torch.Tensor:
+    """Map a normalized 2D heatmap to a simple blue-to-red RGB display."""
+    if heatmap.ndim != 2:
+        raise ValueError("heatmap must have shape [height, width]")
+    zero = torch.zeros_like(heatmap)
+    return torch.stack((heatmap, zero, 1 - heatmap))
+
+
+def overlay_heatmap(image: torch.Tensor, heatmap: torch.Tensor) -> torch.Tensor:
+    """Blend red heat into an RGB [0, 1] image in proportion to activation."""
+    if image.ndim != 3 or image.shape[0] != 3:
+        raise ValueError("image must have shape [3, height, width]")
+    if image.shape[1:] != heatmap.shape:
+        raise ValueError("image and heatmap must have matching spatial dimensions")
+    heat = heatmap.unsqueeze(0)
+    alpha = 0.55 * heat
+    return (image * (1 - alpha) + colorize_heatmap(heatmap) * alpha).clamp(0, 1)
+
+
 class GradCAM:
     """Create a Grad-CAM map for one image and one target class.
 

@@ -12,6 +12,8 @@ dependencies = [
     "torchvision",
     "monai",
     "medmnist",
+    "pillow>=10",
+    "streamlit>=1.68,<2",
 ]
 
 [tool.setuptools.packages.find]

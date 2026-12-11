@@ -7,21 +7,8 @@ from medmnist import INFO
 from torchvision.utils import make_grid, save_image
 
 from xai_derma.data import make_dataloaders
-from xai_derma.explainability import GradCAM
+from xai_derma.explainability import GradCAM, colorize_heatmap, overlay_heatmap
 from xai_derma.models import SkinLesionCNN
-
-
-def colorize(heatmap: torch.Tensor) -> torch.Tensor:
-    """Map low-to-high activation to a blue-to-red RGB display."""
-    zero = torch.zeros_like(heatmap)
-    return torch.stack((heatmap, zero, 1 - heatmap))
-
-
-def overlay(image: torch.Tensor, heatmap: torch.Tensor) -> torch.Tensor:
-    """Blend red heat into the image in proportion to activation strength."""
-    heat = heatmap.unsqueeze(0)
-    alpha = 0.55 * heat
-    return (image * (1 - alpha) + colorize(heatmap) * alpha).clamp(0, 1)
 
 
 def main() -> None:
@@ -92,8 +79,8 @@ def main() -> None:
     panels.extend(
         [
             true_positive_image,
-            colorize(true_positive_cam.cpu()),
-            overlay(true_positive_image, true_positive_cam.cpu()),
+            colorize_heatmap(true_positive_cam.cpu()),
+            overlay_heatmap(true_positive_image, true_positive_cam.cpu()),
         ]
     )
 
@@ -109,10 +96,10 @@ def main() -> None:
     panels.extend(
         [
             false_negative_image,
-            colorize(predicted_cam.cpu()),
-            overlay(false_negative_image, predicted_cam.cpu()),
-            colorize(melanoma_cam.cpu()),
-            overlay(false_negative_image, melanoma_cam.cpu()),
+            colorize_heatmap(predicted_cam.cpu()),
+            overlay_heatmap(false_negative_image, predicted_cam.cpu()),
+            colorize_heatmap(melanoma_cam.cpu()),
+            overlay_heatmap(false_negative_image, melanoma_cam.cpu()),
         ]
     )
     cam_generator.close()

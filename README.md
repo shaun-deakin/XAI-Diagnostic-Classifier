@@ -4,7 +4,7 @@ An educational machine-learning project for seven-class skin-lesion image classi
 
 ## Project status
 
-We are starting with project scope and reproducible setup. The model, evaluation, and demo will be added in small, documented milestones.
+The repository includes a seven-class CNN baseline, validation metrics, a locked test evaluation, Grad-CAM tools, and a local Streamlit demo. This is an educational prototype; it is not intended for diagnosis or clinical decisions.
 
 ## Intended use and limitations
 
@@ -23,12 +23,36 @@ The prototype is for learning and model inspection. It is not intended to diagno
 
 ## Development setup
 
-The development environment is macOS 15.1 with VS Code 1.147.0. Python and dependency versions will be pinned in a later setup milestone after checking the machine architecture and available acceleration.
+The development environment is macOS 15.1 on Apple M3 with 16 GB memory, using Python 3.13 and VS Code 1.147.0. PyTorch uses MPS when available.
+
+Install the project and dependencies in its virtual environment:
+
+```bash
+python -m pip install -e .
+```
+
+The Streamlit app expects the selected checkpoint under the ignored `artifacts/` directory. Recreate it from the documented training data and configuration with:
+
+```bash
+python scripts/train_baseline.py --size 64 --weighted
+```
+
+Run the local demo with:
+
+```bash
+streamlit run app.py
+```
 
 ## Reproducibility and version control
 
 Use Git to record small, meaningful milestones. Do not commit downloaded data, credentials, virtual environments, caches, or large trained model files. Dataset download instructions and model artifact handling will be documented before those files are created.
 
+## Performance and limitations
+
+The selected candidate achieved test macro-F1 0.333, melanoma recall 0.605, and melanoma precision 0.268 on DermaMNIST. It missed 88 of 223 melanoma examples in that test split. Its accuracy (0.473) was below the majority-class baseline (0.669). See [the experiment log](docs/experiment-log.md). These results do not support clinical use.
+
+The app does not detect non-dermatoscopic or low-quality images, out-of-distribution inputs, or patient-level split leakage. Grad-CAM is a coarse visualization and is not proof of model reasoning or a safety control. See [the Grad-CAM notes](docs/xai-notes.md).
+
 ## License and dataset
 
-The project license and dataset license/usage conditions must be reviewed before public release. See the [official MedMNIST documentation](https://medmnist.com/v2) and the [project brief](docs/project-brief.md).
+The project license and dataset license/usage conditions must be reviewed before public release. DermaMNIST is listed as CC BY-NC 4.0. No dataset images or trained weights are tracked by Git. See the [official MedMNIST documentation](https://medmnist.com/v2) and the [project brief](docs/project-brief.md).
