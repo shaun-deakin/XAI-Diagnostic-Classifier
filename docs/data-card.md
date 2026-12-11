@@ -29,12 +29,12 @@ Counts were read locally with `scripts/inspect_dataset.py`; the images themselve
 - The class distribution is strongly imbalanced: melanocytic nevi account for about two-thirds of each split. A majority-class prediction would achieve about 67% accuracy while recalling none of the other classes.
 - The 28 × 28 resolution is useful for lightweight experimentation but omits detail available in clinical images and limits conclusions about image quality and deployment.
 - Visual inspection of one training image per class confirmed substantial pixelation at 28 × 28. Use this version for the first lightweight pipeline and baseline; assess a higher-resolution version before building the Grad-CAM demo.
-- This summary does not establish whether the provided splits are patient-level or independent by patient. Do not claim patient-level separation until the dataset metadata and split construction have been verified.
+- The official MedMNIST split is an image split, not a patient- or lesion-disjoint split. A 2025 peer-reviewed data-quality audit found that 1,006 of the 7,470 unique HAM10000 lesions occur in more than one DermaMNIST partition. It reports 886 train–test image overlaps involving 641 lesions, 440 train–validation overlaps involving 332 lesions, and 128 validation–test overlaps involving 113 lesions; 40 lesions appear in all three partitions. This is lesion-level leakage, and it means results from this benchmark may overstate generalization to unseen lesions. Patient-level separation is not established by this project.
 - Benchmark performance does not establish clinical validity, safety, or generalization to other devices, populations, or care settings.
 
 ## Evaluation implications
 
-Keep the provided training, validation, and test splits separate. Use the validation split for model and threshold choices; reserve the test split for final evaluation. Report per-class sensitivity/recall, macro-averaged metrics, a confusion matrix, and overall accuracy together. Compare a majority-class baseline with an unweighted model and, later, a class-weighted approach. Do not infer clinical safety from a heatmap or confidence score.
+Keep the provided arrays separate in code, but disclose that lesions overlap across those partitions. The test score already recorded in the experiment log is a one-time evaluation of the candidate, not an independent estimate on unseen lesions; do not tune from it. A future, separately defined experiment should use lesion-disjoint partitions and its own model-selection process. Report per-class sensitivity/recall, macro-averaged metrics, a confusion matrix, and overall accuracy together. Do not infer clinical safety from a heatmap or confidence score.
 
 ## References
 
@@ -42,3 +42,4 @@ Keep the provided training, validation, and test splits separate. Use the valida
 - [Official MedMNIST+ resolution variants and files](https://zenodo.org/records/10519652)
 - [Official MedMNIST class mapping and dataset metadata](https://github.com/MedMNIST/MedMNIST/blob/main/medmnist/info.py)
 - [MedMNIST v2 paper](https://www.nature.com/articles/s41597-022-01721-8)
+- [Abhishek et al., Investigating the Quality of DermaMNIST and Fitzpatrick17k Dermatological Image Datasets, Scientific Data (2025)](https://www.nature.com/articles/s41597-025-04382-5)

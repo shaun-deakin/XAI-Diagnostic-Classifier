@@ -51,10 +51,12 @@ def main() -> None:
 
     st.warning(
         "Not for diagnosis, screening, treatment, or patient-care decisions. "
-        "On the held-out DermaMNIST test split, this model had macro-F1 0.333, "
+        "On the provided DermaMNIST test array, this model had macro-F1 0.333, "
         "melanoma recall 0.605, and melanoma precision 0.268; it missed 88 of "
-        "223 melanoma examples. These benchmark results do not establish "
-        "clinical performance."
+        "223 melanoma examples. Published research found lesion overlap "
+        "between the official training and test partitions, so these results "
+        "may be optimistic and are not an independent estimate on unseen "
+        "lesions. They do not establish clinical performance."
     )
     st.info(
         "Upload a dermatoscopic image only. This demo does not detect blur, "

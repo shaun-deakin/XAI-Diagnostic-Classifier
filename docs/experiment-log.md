@@ -215,6 +215,8 @@ For melanoma, the selected checkpoint found 79 of 111 validation cases and misse
 
 ## Locked final test evaluation
 
+**Dataset limitation identified after this evaluation:** A 2025 peer-reviewed data-quality audit found lesion overlap across the official DermaMNIST partitions, including 886 train–test image overlaps involving 641 lesions and 128 validation–test image overlaps involving 113 lesions. The metrics below remain the recorded one-time evaluation of this checkpoint, but they are not an independent estimate on unseen lesions and may be optimistic. The overlapping validation/test lesions also mean checkpoint selection and final evaluation are not fully independent. These results were not used for model selection, and must not be used to tune this candidate. See the [data card](data-card.md) for the source and detailed overlap counts.
+
 - **Checkpoint:** `artifacts/dermamnist_cnn_64_weighted_best_macro_f1.pt`, selected at epoch 6 using validation macro F1.
 - **Test split:** evaluated once after model selection; no model or threshold changes were made from these results.
 - **Test loss:** 1.3478.
@@ -232,7 +234,7 @@ For melanoma, the selected checkpoint found 79 of 111 validation cases and misse
 | 5 | Melanocytic nevi | 0.973 | 0.462 | 1,341 |
 | 6 | Vascular lesions | 0.345 | 0.345 | 29 |
 
-The test accuracy is below the 0.669 majority-class baseline. For melanoma, the model identified 135 of 223 cases, missed 88, and made 368 false-positive melanoma predictions (precision 0.268). The macro scores show more balanced class coverage than the unweighted model, but per-class errors remain substantial. These benchmark results do not support clinical use. The test set is now consumed as a final evaluation and must not guide further model tuning.
+The test accuracy is below the 0.669 majority-class baseline. For melanoma, the model identified 135 of 223 cases, missed 88, and made 368 false-positive melanoma predictions (precision 0.268). Per-class errors remain substantial. Because lesions overlap between the official train and test partitions, these scores may be optimistic and should not be described as performance on independent unseen lesions. These benchmark results do not support clinical use. The test result is recorded and must not guide further tuning of this candidate.
 
 ### Test confusion matrix
 

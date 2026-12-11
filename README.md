@@ -49,9 +49,9 @@ Use Git to record small, meaningful milestones. Do not commit downloaded data, c
 
 ## Performance and limitations
 
-The selected candidate achieved test macro-F1 0.333, melanoma recall 0.605, and melanoma precision 0.268 on DermaMNIST. It missed 88 of 223 melanoma examples in that test split. Its accuracy (0.473) was below the majority-class baseline (0.669). See [the experiment log](docs/experiment-log.md). These results do not support clinical use.
+On the provided DermaMNIST test array, the selected candidate achieved macro-F1 0.333, melanoma recall 0.605, and melanoma precision 0.268. It missed 88 of 223 melanoma examples; accuracy (0.473) was below the majority-class baseline (0.669). A published data-quality audit found lesion overlap across the official splits, so these metrics are not an independent estimate on unseen lesions and may be optimistic. See [the experiment log](docs/experiment-log.md) and [data card](docs/data-card.md). They do not support clinical use.
 
-The app does not detect non-dermatoscopic or low-quality images, out-of-distribution inputs, or patient-level split leakage. Grad-CAM is a coarse visualization and is not proof of model reasoning or a safety control. See [the Grad-CAM notes](docs/xai-notes.md).
+The app does not detect non-dermatoscopic or low-quality images or out-of-distribution inputs. DermaMNIST's official partitions have published lesion overlap. Grad-CAM is a coarse visualization and is not proof of model reasoning or a safety control. See [the Grad-CAM notes](docs/xai-notes.md).
 
 ## License and dataset
 
