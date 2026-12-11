@@ -15,6 +15,7 @@ The prototype is for learning and model inspection. It is not intended to diagno
 ```text
 .
 ├── data/                 # Downloaded datasets (not committed)
+├── examples/             # Small, licensed manual upload fixtures
 ├── docs/                 # Scope, risk, and evaluation documentation
 ├── notebooks/            # Exploratory work
 ├── src/xai_derma/         # Reusable application and ML code
@@ -31,11 +32,13 @@ Install the project and dependencies in its virtual environment:
 python -m pip install -e .
 ```
 
-The Streamlit app expects the selected checkpoint under the ignored `artifacts/` directory. Recreate it from the documented training data and configuration with:
+The Streamlit app loads `artifacts/dermamnist_corrected_cnn_28_weighted_best_macro_f1.pt`. Download the corrected dataset as described in the [data card](docs/data-card.md), then recreate the candidate from its training and validation splits with:
 
 ```bash
-python scripts/train_baseline.py --size 64 --weighted
+python scripts/train_baseline.py --size 28 --weighted --dataset-file data/corrected/dermamnist_corrected_28.npz
 ```
+
+This command trains and selects using the corrected training and validation splits. The corrected test evaluation was already performed once; do not rerun it to tune or select a model.
 
 Run the local demo with:
 
@@ -52,6 +55,10 @@ Use Git to record small, meaningful milestones. Do not commit downloaded data, c
 The original-split candidate achieved test macro-F1 0.333, melanoma recall 0.605, and precision 0.268. It missed 88 of 223 melanoma examples, but a published audit found lesion overlap across those official splits, so its metrics may be optimistic. The current app uses the corrected-split 28 × 28 candidate: test macro-F1 0.400, melanoma recall 0.543, precision 0.200; it missed 32 of 70 melanomas and made 152 false-positive melanoma predictions. Accuracy (0.676) was below the corrected test split's majority-class baseline (0.773). These small benchmark results do not support clinical use. See the [experiment log](docs/experiment-log.md) and [data card](docs/data-card.md).
 
 The app does not detect non-dermatoscopic or low-quality images or out-of-distribution inputs. The app uses the authors' corrected lesion-disjoint split, but patient-level separation and external validity are not established. Grad-CAM is a coarse visualization and is not proof of model reasoning or a safety control. See [the Grad-CAM notes](docs/xai-notes.md).
+
+## Risk and software verification
+
+The [preliminary risk analysis](docs/risk-analysis.md) records prototype hazards, controls, evidence, and gaps. The [software requirements and verification plan](docs/software-requirements.md) links those risks to observable app behaviors and records manual UI checks and source inspection. This is learning documentation, not comprehensive software verification or evidence of clinical safety or regulatory conformity.
 
 ## Lesion-disjoint experiment
 
