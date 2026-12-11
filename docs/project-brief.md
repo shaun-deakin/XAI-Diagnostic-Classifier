@@ -35,6 +35,8 @@ These are preliminary learning notes, not a completed ISO 14971 risk-management 
 
 See the [preliminary risk analysis](risk-analysis.md) for a traceable learning exercise. It does not establish clinical safety or regulatory conformity.
 
+See the [prototype software requirements and verification plan](software-requirements.md) for observable app behaviors traced to those risks. Its verification checks are planned and have not yet been recorded as completed.
+
 ## 5. Project decisions
 
 - **Task:** seven-class lesion classification.
