@@ -33,6 +33,8 @@ We will report more than overall accuracy: per-class sensitivity/recall and prec
 
 These are preliminary learning notes, not a completed ISO 14971 risk-management file or a claim of IEC 62304 classification. Those depend on the product's defined intended use and applicable regulatory analysis.
 
+See the [preliminary risk analysis](risk-analysis.md) for a traceable learning exercise. It does not establish clinical safety or regulatory conformity.
+
 ## 5. Project decisions
 
 - **Task:** seven-class lesion classification.
