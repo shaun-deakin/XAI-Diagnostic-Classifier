@@ -38,6 +38,7 @@ def main() -> None:
         project_dir / "data",
         batch_size=32,
         size=checkpoint["image_size"],
+        splits=("test",),
     )
     metrics = evaluate(
         model,

@@ -50,6 +50,7 @@ def main() -> None:
         project_dir / "data",
         batch_size=32,
         size=checkpoint["image_size"],
+        splits=("val",),
         npz_path=(project_dir / dataset_file if dataset_file is not None else None),
     )
     metrics = evaluate(

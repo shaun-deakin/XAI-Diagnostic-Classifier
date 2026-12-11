@@ -42,12 +42,13 @@ def _load_npz_splits(
     npz_path: str | Path,
     image_size: int,
     num_classes: int,
+    splits: tuple[str, ...],
 ) -> dict[str, Dataset]:
     """Load and validate the standard train/val/test arrays in a DermaMNIST NPZ."""
     archive_path = Path(npz_path)
     required_keys = {
         f"{split}_{suffix}"
-        for split in ("train", "val", "test")
+        for split in splits
         for suffix in ("images", "labels")
     }
     with np.load(archive_path, allow_pickle=False) as archive:
@@ -58,7 +59,7 @@ def _load_npz_splits(
             )
 
         datasets = {}
-        for split in ("train", "val", "test"):
+        for split in splits:
             images = archive[f"{split}_images"]
             labels = archive[f"{split}_labels"]
             if images.shape[1:3] != (image_size, image_size):
@@ -85,6 +86,7 @@ def make_dataloaders(
     seed: int = 42,
     size: int = 28,
     npz_path: str | Path | None = None,
+    splits: tuple[str, ...] = ("train", "val", "test"),
 ) -> dict[str, DataLoader]:
     """Create train, validation, and test loaders from MedMNIST or an NPZ.
 
@@ -93,6 +95,11 @@ def make_dataloaders(
     """
     if batch_size < 1:
         raise ValueError("batch_size must be a positive integer")
+    valid_splits = {"train", "val", "test"}
+    if not splits or set(splits).difference(valid_splits):
+        raise ValueError(
+            "splits must contain one or more of 'train', 'val', and 'test'."
+        )
 
     if npz_path is None:
         transform = ToTensor()
@@ -105,11 +112,11 @@ def make_dataloaders(
                 transform=transform,
                 target_transform=_target_to_class_id,
             )
-            for split in ("train", "val", "test")
+            for split in splits
         }
     else:
         num_classes = len(INFO["dermamnist"]["label"])
-        datasets = _load_npz_splits(npz_path, size, num_classes)
+        datasets = _load_npz_splits(npz_path, size, num_classes, splits)
 
     train_generator = torch.Generator().manual_seed(seed)
     return {

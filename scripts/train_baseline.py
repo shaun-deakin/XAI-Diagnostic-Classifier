@@ -57,6 +57,7 @@ def main() -> None:
         batch_size=batch_size,
         seed=seed,
         size=args.size,
+        splits=("train", "val"),
         npz_path=(
             project_dir / args.dataset_file
             if args.dataset_file is not None
@@ -186,7 +187,7 @@ def main() -> None:
         f"Saved best validation macro-F1 checkpoint (epoch {best_epoch}) to: "
         f"{best_checkpoint_path}"
     )
-    print("The test split was not used during training or model selection.")
+    print("The test split was not loaded or used for training or model selection.")
 
 
 if __name__ == "__main__":
