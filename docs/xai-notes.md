@@ -34,6 +34,12 @@ The image output is kept under the ignored `outputs/` directory. Do not publish 
 
 A map that changes as model parameters are randomized is evidence that this explanation depends on those parameters for the selected image. It does not show that the highlighted pixels are causally important, medically meaningful, or useful to a clinician. This is one sanity check on one example, not a validation of Grad-CAM for clinical use.
 
+### First randomization result
+
+On the first corrected-validation melanoma (classified as melanoma by the trained model; uncalibrated score 0.278), Spearman correlation to the trained map was 0.977 after randomizing only the classifier, 0.378 after additionally randomizing the final convolution, −0.215 after randomizing through the middle convolution, and −0.270 after randomizing all convolution layers. The map was nearly unchanged by the classifier-only reset for this image, then changed as convolutional weights were randomized. This mixed single-image result is a reason to repeat the check across validation examples; it is not a pass/fail conclusion about Grad-CAM overall.
+
+The saved comparison grid is `outputs/gradcam_randomization_validation.png` and is ignored by Git. The experiment used validation data only; the corrected test split was not loaded.
+
 ## References
 
 - Selvaraju et al., [Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization](https://arxiv.org/abs/1610.02391).
