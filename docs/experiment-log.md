@@ -172,7 +172,7 @@ Compared with weighted 28 × 28, the final 64 × 64 model had higher macro recal
 | CNN baseline | 64 × 64 | Unweighted | 0.681 | 0.191 | 0.181 |
 | CNN weighted | 64 × 64 | Inverse-frequency weighted | 0.345 | 0.384 | 0.283 |
 
-The comparison above uses final-epoch checkpoints from 10-epoch runs. Macro recall peaked before the final epoch in all four runs. A separate checkpoint-selection rule is now implemented: choose the epoch with the highest validation macro F1. The other three configurations must be rerun under this rule before comparing selected checkpoints. The selected validation score is for model selection, not an unbiased performance estimate; retain the test split for a final locked evaluation.
+The comparison above uses final-epoch checkpoints from 10-epoch runs. Macro recall peaked before the final epoch in all four runs. All four configurations have now been rerun with the same checkpoint-selection rule: choose the epoch with the highest validation macro F1. This validation comparison selects a candidate; because validation was used to compare both configurations and epochs, its scores are subject to selection optimism. The test split remains untouched for a final locked evaluation.
 
 ### Confusion matrix
 
@@ -188,9 +188,18 @@ Rows are true labels and columns are predicted labels, ordered by class ID 0 thr
  [  0,   2,   0,   3,   0,   0,   9]]
 ```
 
-### Validation-selected checkpoint
+### Validation-selected checkpoints across configurations
 
-The weighted 64 × 64 candidate was rerun with checkpoint selection by validation macro F1. Epoch 6 was selected with validation macro F1 0.341. Re-evaluating that checkpoint on the same validation split gave accuracy 0.475, macro recall 0.444, and macro F1 0.341. Because the validation split selected the epoch and is also used for this report, these figures are subject to selection optimism.
+| Experiment | Resolution | Loss | Selected epoch | Validation accuracy | Macro recall | Macro F1 |
+|---|---:|---|---:|---:|---:|---:|
+| CNN baseline | 28 × 28 | Unweighted | 8 | 0.684 | 0.265 | 0.232 |
+| CNN weighted | 28 × 28 | Inverse-frequency weighted | 5 | 0.480 | 0.370 | 0.302 |
+| CNN baseline | 64 × 64 | Unweighted | 8 | 0.690 | 0.239 | 0.231 |
+| CNN weighted | 64 × 64 | Inverse-frequency weighted | 6 | 0.475 | 0.444 | 0.341 |
+
+The weighted 64 × 64 model is the provisional candidate because it has the highest validation macro F1 under the stated selection rule. Its per-class results are below. The final test evaluation is pending and must not be used to adjust the model.
+
+The weighted 64 × 64 checkpoint was selected at epoch 6 with validation macro F1 0.341. Re-evaluating it on the same validation split gave accuracy 0.475, macro recall 0.444, and macro F1 0.341. Because the validation split selected the epoch and is also used for this report, these figures are subject to selection optimism.
 
 | ID | Class | Precision | Recall | Support |
 |---:|---|---:|---:|---:|
