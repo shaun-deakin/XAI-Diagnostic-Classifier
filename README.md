@@ -32,14 +32,15 @@ Install the project and dependencies in its virtual environment:
 python -m pip install -e .
 ```
 
-Run the unit tests locally with:
+Run the code-quality check and unit tests locally with:
 
 ```bash
 python -m pip install -r requirements-test.txt
+python -m ruff check .
 python -m pytest -q
 ```
 
-GitHub Actions runs the same tests on pushes and pull requests. They cover generated-image preprocessing, temporary synthetic checkpoints, and Grad-CAM output. The CI job installs CPU-only PyTorch and does not download the dataset or model checkpoint.
+GitHub Actions runs Ruff and the unit tests on pushes and pull requests. The tests cover generated-image preprocessing, temporary synthetic checkpoints, and Grad-CAM output. The CI job installs CPU-only PyTorch and does not download the dataset or model checkpoint.
 
 The Streamlit app loads `artifacts/dermamnist_corrected_cnn_28_weighted_best_macro_f1.pt`. Download the corrected dataset as described in the [data card](docs/data-card.md), then recreate the candidate from its training and validation splits with:
 
