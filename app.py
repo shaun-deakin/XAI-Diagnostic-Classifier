@@ -8,8 +8,8 @@ from medmnist import INFO
 from PIL import Image, UnidentifiedImageError
 from torchvision.transforms.functional import to_pil_image
 
+from xai_derma.checkpoints import load_model_checkpoint
 from xai_derma.explainability import GradCAM, overlay_heatmap
-from xai_derma.models import SkinLesionCNN
 from xai_derma.preprocessing import prepare_model_input
 
 
@@ -25,17 +25,7 @@ CLASS_NAMES = INFO["dermamnist"]["label"]
 @st.cache_resource
 def load_model_and_gradcam():
     """Load and cache the locked model and its Grad-CAM hook."""
-    checkpoint = torch.load(
-        CHECKPOINT_PATH,
-        map_location="cpu",
-        weights_only=True,
-    )
-    model = SkinLesionCNN(num_classes=checkpoint["num_classes"])
-    model.load_state_dict(checkpoint["model_state_dict"])
-    device = torch.device(
-        "mps" if torch.backends.mps.is_available() else "cpu"
-    )
-    model = model.to(device).eval()
+    model, checkpoint, device = load_model_checkpoint(CHECKPOINT_PATH)
     gradcam = GradCAM(model, model.features[6])
     return model, gradcam, device, checkpoint
 
