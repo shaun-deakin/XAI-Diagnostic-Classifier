@@ -13,7 +13,6 @@ from xai_derma.data import make_dataloaders
 from xai_derma.explainability import GradCAM, overlay_heatmap
 from xai_derma.models import SkinLesionCNN
 
-
 CHECKPOINT_NAME = "dermamnist_corrected_cnn_28_weighted_best_macro_f1.pt"
 TARGET_CLASS = 4
 RANDOMIZATION_STAGES = (

@@ -7,11 +7,10 @@ import json
 import platform
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import torch
-
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_CHECKPOINT = (
@@ -146,7 +145,7 @@ def make_record(checkpoint_path: Path) -> dict:
 
     return {
         "record_schema_version": 1,
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "generated_at_utc": datetime.now(UTC).isoformat(),
         "source": git_snapshot(),
         "runtime": {
             "python": platform.python_version(),

@@ -7,8 +7,8 @@ or tune another model; doing so would turn the test split into validation data.
 from pathlib import Path
 
 import torch
-import torch.nn as nn
 from medmnist import INFO
+from torch import nn
 
 from xai_derma.data import make_dataloaders
 from xai_derma.models import SkinLesionCNN

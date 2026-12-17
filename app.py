@@ -12,7 +12,6 @@ from xai_derma.checkpoints import load_model_checkpoint
 from xai_derma.explainability import GradCAM, overlay_heatmap
 from xai_derma.preprocessing import prepare_model_input
 
-
 PROJECT_DIR = Path(__file__).resolve().parent
 CHECKPOINT_PATH = (
     PROJECT_DIR
@@ -27,7 +26,7 @@ def load_model_and_gradcam():
     """Load and cache the locked model and its Grad-CAM hook."""
     model, checkpoint, device = load_model_checkpoint(CHECKPOINT_PATH)
     gradcam = GradCAM(model, model.features[6])
-    return model, gradcam, device, checkpoint
+    return gradcam, device, checkpoint
 
 
 def main() -> None:
@@ -60,7 +59,7 @@ def main() -> None:
         st.stop()
 
     try:
-        model, gradcam, device, checkpoint = load_model_and_gradcam()
+        gradcam, device, checkpoint = load_model_and_gradcam()
     except (OSError, RuntimeError, KeyError) as error:
         st.error(f"Could not load the model checkpoint: {error}")
         st.stop()

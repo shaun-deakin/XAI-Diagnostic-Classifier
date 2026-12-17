@@ -1,6 +1,6 @@
 """Neural-network models for the DermaMNIST experiments."""
 
-import torch.nn as nn
+from torch import nn
 
 
 class SkinLesionCNN(nn.Module):

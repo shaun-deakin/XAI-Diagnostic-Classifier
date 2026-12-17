@@ -8,13 +8,12 @@ import hashlib
 from pathlib import Path
 
 import torch
-import torch.nn as nn
 from medmnist import INFO
+from torch import nn
 
 from xai_derma.data import make_dataloaders
 from xai_derma.models import SkinLesionCNN
 from xai_derma.training import evaluate
-
 
 CHECKPOINT_NAME = "dermamnist_corrected_cnn_28_weighted_best_macro_f1.pt"
 EXPECTED_DATASET_FILE = "data/corrected/dermamnist_corrected_28.npz"

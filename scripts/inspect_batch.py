@@ -4,7 +4,6 @@ import argparse
 from collections import Counter
 from pathlib import Path
 
-import torch
 from medmnist import INFO
 
 from xai_derma.data import make_dataloaders
