@@ -14,11 +14,14 @@ The prototype is for learning and model inspection. It is not intended to diagno
 
 ```text
 .
+├── .github/workflows/    # Continuous integration
+├── app.py                # Local Streamlit demo
 ├── data/                 # Downloaded datasets (not committed)
+├── docs/                 # Scope, risk, evaluation, and provenance records
 ├── examples/             # Small, licensed manual upload fixtures
-├── docs/                 # Scope, risk, and evaluation documentation
-├── notebooks/            # Exploratory work
-├── src/xai_derma/         # Reusable application and ML code
+├── scripts/              # Training, evaluation, and inspection commands
+├── src/xai_derma/        # Reusable application and ML code
+├── tests/                # Synthetic-input unit tests
 └── README.md
 ```
 
@@ -122,4 +125,4 @@ The script reports median, mean, and range of Spearman correlations, plus a repr
 
 ## License and dataset
 
-The project license and dataset license/usage conditions must be reviewed before public release. DermaMNIST is listed as CC BY-NC 4.0. No dataset images or trained weights are tracked by Git. See the [official MedMNIST documentation](https://medmnist.com/v2) and the [project brief](docs/project-brief.md).
+This repository is public, but it does not currently include a `LICENSE` file for the project source, so no code-reuse license has been stated. The dataset has separate terms: DermaMNIST is listed as CC BY-NC 4.0 in the [data card](docs/data-card.md). No dataset images or trained weights are tracked by Git. See the [official MedMNIST documentation](https://medmnist.com/v2) and the [project brief](docs/project-brief.md).
