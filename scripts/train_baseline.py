@@ -144,6 +144,7 @@ def main() -> None:
         ),
         "num_classes": num_classes,
         "image_size": args.size,
+        "training_device": str(device),
         "seed": seed,
         "epochs": epochs,
         "batch_size": batch_size,

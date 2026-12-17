@@ -59,6 +59,14 @@ streamlit run app.py
 
 Use Git to record small, meaningful milestones. Do not commit downloaded data, credentials, virtual environments, caches, or large trained model files. Dataset sources, checksums, and local artifact paths are recorded in the project documentation.
 
+Generate a provenance snapshot for the locally recreated selected model after committing the source revision you want it to identify:
+
+```bash
+python scripts/write_reproducibility_record.py
+```
+
+This writes [`docs/reproducibility-record.json`](docs/reproducibility-record.json) with the source Git revision, Python and package versions, full `pip freeze` snapshot, training configuration from the checkpoint, and SHA-256 hashes for the checkpoint and dataset. The checkpoint remains ignored by Git; the recorded hash lets a reviewer verify a separately supplied or recreated file. The environment snapshot is not a portable lockfile, and a fixed seed does not guarantee bit-for-bit retraining on different hardware or library versions.
+
 ## Performance and limitations
 
 The original-split candidate achieved test macro-F1 0.333, melanoma recall 0.605, and precision 0.268. It missed 88 of 223 melanoma examples, but a published audit found lesion overlap across those official splits, so its metrics may be optimistic. The current app uses the corrected-split 28 × 28 candidate: test macro-F1 0.400, melanoma recall 0.543, precision 0.200; it missed 32 of 70 melanomas and made 152 false-positive melanoma predictions. Accuracy (0.676) was below the corrected test split's majority-class baseline (0.773). These small benchmark results do not support clinical use. See the [experiment log](docs/experiment-log.md) and [data card](docs/data-card.md).
