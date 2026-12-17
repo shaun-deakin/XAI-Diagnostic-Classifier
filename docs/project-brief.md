@@ -1,8 +1,8 @@
 # Project brief: explainable skin-lesion image classifier
 
-**Status:** Learning prototype; scope to review before implementation.
+**Status:** Implemented educational prototype with documented limitations; not a clinical product.
 
-## 1. Intended use (working draft)
+## 1. Intended use
 
 This software is an educational research prototype for exploring image classification and model interpretability. It accepts a single dermatoscopic image and returns scores for the seven DermaMNIST classes, alongside a Grad-CAM visualization for model inspection.
 
@@ -10,7 +10,7 @@ It is intended for use by the project author and learners evaluating machine-lea
 
 ## 2. Inputs, outputs, and boundaries
 
-- **Input:** one color dermatoscopic image, subject to the image format and size requirements we define in the implementation.
+- **Input:** one PNG or JPEG image up to 10 MB. The interface asks for a dermatoscopic image, but it does not verify modality or image quality.
 - **Output:** one score per model class, the highest-scoring class, and a Grad-CAM overlay associated with that prediction.
 - **Out of scope:** non-dermatoscopic photos, multiple images or patient history, urgency assessment, treatment recommendations, and autonomous clinical use.
 - **Failure behavior to design:** reject unreadable or unsupported files; communicate that unfamiliar image types and poor image quality can make outputs unreliable.
@@ -35,15 +35,15 @@ These are preliminary learning notes, not a completed ISO 14971 risk-management 
 
 See the [preliminary risk analysis](risk-analysis.md) for a traceable learning exercise. It does not establish clinical safety or regulatory conformity.
 
-See the [prototype software requirements and verification plan](software-requirements.md) for observable app behaviors traced to those risks. Its verification checks are planned and have not yet been recorded as completed.
+See the [prototype software requirements and verification record](software-requirements.md) for observable app behaviors traced to those risks, manual UI evidence, and automated test coverage. This evidence is limited and does not establish comprehensive verification.
 
 ## 5. Project decisions
 
 - **Task:** seven-class lesion classification.
-- **Development environment:** macOS 15.1 and Visual Studio Code 1.147.0.
-- **Version control:** Git locally, with GitHub as the intended portfolio host. Keep downloaded data and model artifacts out of Git; commit source, configuration, documentation, and small reproducible outputs.
+- **Development environment:** macOS 15.1, Apple M3 with 16 GB memory, and Visual Studio Code 1.147.0; Python 3.13 in a virtual environment.
+- **Version control:** Git locally, with the project hosted on GitHub. Keep downloaded data and model artifacts out of Git; commit source, configuration, documentation, and small reproducible outputs.
 - **Framework choice:** Python and PyTorch for the first implementation. We will decide where MONAI adds value after the basic data and model pipeline is clear.
-- **Hardware:** not yet specified; choose batch size and training settings after checking the available Mac hardware.
+- **Hardware:** Apple M3 with 16 GB memory; local training uses PyTorch MPS when available.
 
 ## 6. Learning and evidence plan
 

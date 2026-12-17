@@ -4,9 +4,9 @@
 
 ## Scope
 
-These requirements describe observable behavior in the current local educational prototype. They trace to hazards in the [preliminary risk analysis](risk-analysis.md). The verification procedures below are planned checks; no execution or pass result is claimed here. They are intended to guide later manual checks and automated software tests.
+These requirements describe observable behavior in the current local educational prototype. They trace to hazards in the [preliminary risk analysis](risk-analysis.md). Verification evidence is recorded below and in the table; it is limited to the listed manual checks, source inspection, and automated unit tests. It does not establish comprehensive software verification or clinical safety.
 
-## Requirements and planned verification
+## Requirements and verification evidence
 
 | ID | Requirement | Risk link | Planned verification and acceptance evidence | Status |
 |---|---|---|---|---|
@@ -30,9 +30,11 @@ The app returned “melanoma” for this non-dermatoscopic input (uncalibrated s
 
 When additional checks are performed, record the requirement ID, app and checkpoint version, environment, input used (without patient data), observed result, pass/fail decision, date, and any issue reference. A successful demonstration on a few manual examples does not establish comprehensive software verification or clinical performance.
 
-### Automated preprocessing tests — 2026-12-17
+### Automated unit tests — 2026-12-17
 
-Ran `python -m pytest -q -p no:cacheprovider`: 4 passed. The generated-image tests verify grayscale-to-RGB conversion, square resizing to 28 × 28, a channel-first `(3, 28, 28)` float tensor with values in `[0, 1]`, and rejection of a non-positive image size. The tests do not load DermaMNIST or model checkpoints. GitHub Actions is configured to run them on pushes and pull requests.
+Ran `.venv/bin/python -m pytest -q -p no:cacheprovider`: 9 passed. The generated-input tests verify grayscale-to-RGB conversion, square resizing to 28 × 28, a channel-first `(3, 28, 28)` float tensor in `[0, 1]`, and rejection of a non-positive image size. Temporary synthetic checkpoints verify missing-file handling, rejection of an incompatible state dictionary, and loading onto an explicitly selected CPU device. Generated tensors verify Grad-CAM map dimensions, finite normalized values, target-class selection, seven logits, and overlay dimensions/range. No dataset, patient image, or trained checkpoint is used by these unit tests.
+
+GitHub Actions run **#3** for commit `e40c033` passed on 2026-12-17; the `unit-tests` job completed successfully. The CI job installs CPU-only PyTorch and does not download the dataset or model checkpoint. The tests exercise reusable functions, not Streamlit rendering or the complete upload-to-result workflow. Manual UI evidence for the missing and incompatible checkpoint messages is recorded above.
 
 ## Traceability limits
 
