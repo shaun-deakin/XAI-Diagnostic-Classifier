@@ -6,11 +6,11 @@ import streamlit as st
 import torch
 from medmnist import INFO
 from PIL import Image, UnidentifiedImageError
-from torchvision.transforms import InterpolationMode, Resize, ToTensor
 from torchvision.transforms.functional import to_pil_image
 
 from xai_derma.explainability import GradCAM, overlay_heatmap
 from xai_derma.models import SkinLesionCNN
+from xai_derma.preprocessing import prepare_model_input
 
 
 PROJECT_DIR = Path(__file__).resolve().parent
@@ -20,7 +20,6 @@ CHECKPOINT_PATH = (
     / "dermamnist_corrected_cnn_28_weighted_best_macro_f1.pt"
 )
 CLASS_NAMES = INFO["dermamnist"]["label"]
-PREPROCESS = ToTensor()
 
 
 @st.cache_resource
@@ -94,18 +93,15 @@ def main() -> None:
     try:
         with Image.open(uploaded_file) as source_image:
             source_image.load()
-            original_image = source_image.convert("RGB")
+            original_image, model_image, image_tensor = prepare_model_input(
+                source_image,
+                checkpoint["image_size"],
+            )
     except (UnidentifiedImageError, OSError):
         st.error("The uploaded file could not be decoded as a PNG or JPEG image.")
         st.stop()
 
     image_size = checkpoint["image_size"]
-    resize = Resize(
-        (image_size, image_size),
-        interpolation=InterpolationMode.BILINEAR,
-    )
-    model_image = resize(original_image)
-    image_tensor = PREPROCESS(model_image)
 
     with st.spinner("Generating model output and Grad-CAM map…"):
         heatmap, logits, predicted_class = gradcam.generate(
